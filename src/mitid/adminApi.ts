@@ -50,10 +50,15 @@ interface Authenticator {
 }
 
 export async function fetchAdminToken(credential: AdminCredential): Promise<string> {
-  const url = `${MITID_PREPROD}/mitid-administrative-idp/oauth/token?grant_type=client_credentials`;
+  const url = `${MITID_PREPROD}/mitid-administrative-idp/oauth/token`;
+  // The token endpoint now rejects grant_type in the query string with 400; it must be in a form body.
   const init = {
     method: "POST",
-    headers: { Authorization: `Basic ${btoa(`${credential.clientId}:${credential.clientSecret}`)}` },
+    headers: {
+      Authorization: `Basic ${btoa(`${credential.clientId}:${credential.clientSecret}`)}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ grant_type: "client_credentials" }),
   };
 
   for (let attempt = 1; ; attempt++) {
